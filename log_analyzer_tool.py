@@ -3,6 +3,9 @@ import re
 
 # Read File Line By Line
 def read_log_file(file_path):
+    """
+    Opens a log file in read mode.
+    """
     try:
         file = open(file_path, "r")
         return True, file
@@ -12,7 +15,9 @@ def read_log_file(file_path):
 
 # Process Log File
 def process_log(file):
-
+    """
+    Processes the log file and extracts useful statistics.
+    """
     ip_count = {}
     endpoint_count = {}
 
@@ -21,6 +26,7 @@ def process_log(file):
     total_client_error = 0
     total_server_error = 0
 
+    # 192.168.1.2
     ip_pattern = r"\d+\.\d+\.\d+\.\d+"
 
     for line in file:
@@ -38,6 +44,16 @@ def process_log(file):
             ip_count[ip] = ip_count.get(ip, 0) + 1
 
         parts = line.split()
+        # 192.168.1.2 - - [01/Jan/2026:10:00:00] “GET /products HTTP/1.1” 200
+        # [0] = 192.168.1.2
+        # [1] = -
+        # [2] = -
+        # [3] = [01/Jan/2026:10:00:00]
+        # [4] = GET
+        # [5] = /products
+        # [6] = HTTP/1.1”
+        # [7] = 200
+
 
         # Extract Endpoint safely
         if len(parts) > 5:
@@ -61,6 +77,7 @@ def process_log(file):
 
     file.close()
 
+    # return useful statistics
     return {
         "ip_count": ip_count,
         "endpoint_count": endpoint_count,
@@ -74,6 +91,9 @@ def process_log(file):
 
 # Show Log Statistics
 def show_statistics(data):
+    """
+    Displays overall statistics of the processed log data.
+    """
 
     print("\n" + "-" * 10 + " Log Statistics " + "-" * 10)
 
@@ -88,6 +108,9 @@ def show_statistics(data):
 
 # Show Top IPs
 def show_top_ips(ip_dict, top_n):
+    """
+    Displays the most active IP addresses.
+    """
 
     print("\n" + "-" * 10 + f" Top {top_n} IPs " + "-" * 10)
 
@@ -103,6 +126,9 @@ def show_top_ips(ip_dict, top_n):
 # Show Top Endpoints
 
 def show_top_endpoints(endpoint_dict, top_n):
+    """
+    Displays the most frequently requested endpoints.
+    """
 
     print("\n" + "-" * 10 + f" Top {top_n} Endpoints " + "-" * 10)
 
@@ -117,19 +143,26 @@ def show_top_endpoints(endpoint_dict, top_n):
 
 # Main Menu
 def main():
+    """
+    Main function that controls the execution of the log analyzer.
+    """
 
-    file_path = "sample_log.txt"
+    file_path = "system_activity_log_file.txt"
 
+    # Reads the log file from the specified path.
     status, file = read_log_file(file_path)
 
     if not status:
         print("Error reading file:", file)
         return
 
+    # Processes the log file to extract statistics.
     data = process_log(file)
 
     while True:
+        # continuously until the user chooses to exit
 
+        # Displays an interactive menu to the user.
         print("1. Show Log Statistics")
         print("2. Show Top IPs")
         print("3. Show Top Endpoints")
@@ -141,6 +174,8 @@ def main():
             print("Invalid input.\n")
             continue
 
+        # view statistics, top IPs, or top endpoints.
+    
         if choice == 1:
             show_statistics(data)
 
